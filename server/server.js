@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -8,10 +10,14 @@ const app = express();
 
 // ✅ MIDDLEWARE
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
-// ✅ CONNECT MONGODB
-mongoose.connect("mongodb://127.0.0.1:27017/leadflow")
+// ✅ CONNECT MONGODB (ATLAS)
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
   .catch(err => console.log("Mongo Error:", err));
 
@@ -40,15 +46,16 @@ const LeadSchema = new mongoose.Schema({
 const Lead = mongoose.model("Lead", LeadSchema);
 
 // =======================
-// 🔐 AUTH MIDDLEWARE
+// 🔐 AUTH MIDDLEWARE (FIXED)
 // =======================
 const auth = (req, res, next) => {
-  const token = req.header("Authorization");
+  const authHeader = req.header("Authorization");
 
-  if (!token) return res.status(401).send("No token");
+  if (!authHeader) return res.status(401).send("No token");
 
   try {
-    const verified = jwt.verify(token, "secret123");
+    const token = authHeader.split(" ")[1]; // ✅ FIX
+    const verified = jwt.verify(token, process.env.JWT_SECRET);
     req.user = verified;
     next();
   } catch {
@@ -64,7 +71,7 @@ app.get("/", (req, res) => {
 });
 
 // =======================
-// 🔐 LOGIN (FIXED)
+// 🔐 LOGIN
 // =======================
 app.post("/login", async (req, res) => {
   try {
@@ -79,7 +86,10 @@ app.post("/login", async (req, res) => {
 
     if (!isMatch) return res.status(400).send("Wrong password");
 
-    const token = jwt.sign({ id: user._id }, "secret123");
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET
+    );
 
     res.json({ token });
   } catch (err) {
@@ -128,10 +138,11 @@ app.put("/update/:id", auth, async (req, res) => {
 // =======================
 // 🚀 START SERVER + AUTO ADMIN
 // =======================
-app.listen(3002, async () => {
-  console.log("Server running on 3002");
+const PORT = process.env.PORT || 3002;
 
-  // 🔥 AUTO CREATE ADMIN (FIXED)
+app.listen(PORT, async () => {
+  console.log("Server running on", PORT);
+
   const existing = await User.findOne({ email: "admin@gmail.com" });
 
   if (!existing) {

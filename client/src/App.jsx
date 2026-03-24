@@ -7,7 +7,7 @@ export default function App() {
 
   if (!token) return <Login />;
 
-  const API = "http://127.0.0.1:3002";
+  const API = "hhttps://leadflow-backend-490g.onrender.com";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
