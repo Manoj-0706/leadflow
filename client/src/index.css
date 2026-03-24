@@ -1,0 +1,47 @@
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* BODY */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #0f172a;
+  color: white;
+}
+
+/* INPUTS */
+input {
+  display: block;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  width: 250px;
+}
+
+/* BUTTON */
+button {
+  padding: 10px 15px;
+  margin-top: 10px;
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* BUTTON HOVER */
+button:hover {
+  background-color: #2563eb;
+}
+
+/* LEAD CARD */
+.lead-card {
+  background-color: #1e293b;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
